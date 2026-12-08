@@ -1,0 +1,17 @@
+{
+  "name": "Micaniciani - ميكانسيان مراكش",
+  "short_name": "Micaniciani",
+  "description": "ميكانسيان، ديبناج، فيدونج فمراكش",
+  "start_url": "/micaniciani/",
+  "display": "standalone",
+  "background_color": "#2563eb",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
