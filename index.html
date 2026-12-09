@@ -9,7 +9,32 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <style>body{font-family:sans-serif} .tab{display:none} .tab.active{display:block}</style>
 </head>
-<body class="bg-gray-100 pb-24">
+<div style="padding:15px; text-align:center;">
+<button onclick="findNearest()" style="background:#ff6b00; color:white; border:none; padding:15px 25px; border-radius:15px; font-size:18px; font-weight:bold;">📍 لقا أقرب ميكانيك ليا</button>
+<p id="result" style="font-size:18px; font-weight:bold; margin-top:15px;"></p>
+</div>
+<script>
+function findNearest(){
+  document.getElementById('result').innerHTML = "كنقلب ليك... تسنى شوية...";
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var lat = pos.coords.latitude, lng = pos.coords.longitude;
+    var list = [
+      ["مراكش",31.6258,-7.9891],
+      ["كازا",33.5731,-7.5898],
+      ["الرباط",34.0209,-6.8416],
+      ["فاس",34.0181,-5.0078],
+      ["طنجة",35.7595,-5.8340],
+      ["أكادير",30.4278,-9.5981]
+    ];
+    var best = null, bestDist = 999999;
+    list.forEach(function(m){
+      var d = Math.sqrt((lat-m[1])*(lat-m[1]) + (lng-m[2])*(lng-m[2]));
+      if(d < bestDist){ bestDist = d; best = m; }
+    });
+    document.getElementById('result').innerHTML = "✅ أقرب ميكانيك ليك هو ديال <br><b>" + best[0] + "</b>";
+  }, function(){ document.getElementById('result').innerHTML = "عافاك فعل GPS باش نلقاوك"; });
+}
+</script><body class="bg-gray-100 pb-24">
 <div class="bg-blue-600 text-white p-5 rounded-b-3xl text-center sticky top-0 z-10">
 <h1 class="text-2xl font-bold">🔧 Micaniciani</h1>
 <p class="text-sm opacity-90">ميكانسيان - ديبناج - فيدونج فمراكش</p>
