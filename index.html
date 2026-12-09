@@ -76,5 +76,18 @@ function approve(i){ mechanics[i].status='approved'; save(); renderAdmin(); }
 function removeMech(i){ if(confirm('متأكد بغيتي تمسحو؟')){ mechanics.splice(i,1); save(); renderAdmin(); } }
 renderMechanics();
 </script>
-</body>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<div style="padding:15px;">
+<h2 style="text-align:center;">🗺️ خريطة ميكانيك المغرب</h2>
+<div id="map" style="height:400px; border-radius:15px;"></div>
+</div>
+<script>
+var map = L.map('map').setView([31.7917, -7.0926], 6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+var list = [
+["مراكش",31.6258,-7.9891],["كازا",33.5731,-7.5898],["الرباط",34.0209,-6.8416],["فاس",34.0181,-5.0078],["طنجة",35.7595,-5.8340],["أكادير",30.4278,-9.5981],["مكناس",33.8935,-5.5473],["وجدة",34.6814,-1.9086]
+];
+list.forEach(function(m){ L.marker([m[1],m[2]]).addTo(map).bindPopup("<b>ميكانيك "+m[0]+"</b>"); });
+</script></body>
 </html>
