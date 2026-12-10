@@ -1,118 +1,42 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Micaniciani</title>
-  <link rel="manifest" href="manifest.json">
-<link rel="icon" href="IMG-20261208-WA7292.jpg">
-<script src="https://cdn.tailwindcss.com"></script>
-<style>body{font-family:sans-serif} .tab{display:none} .tab.active{display:block}</style>
+<title>أقرب ميكانيك ليا</title>
+<style>
+body{font-family:Arial;text-align:center;background:#f5f5f5;padding:20px}
+h1{color:#ff6a00}
+button{background:#ff6a00;color:white;border:none;padding:15px 25px;font-size:18px;border-radius:10px}
+#result{background:white;padding:15px;border-radius:10px;margin-top:20px;text-align:right}
+.card{border-bottom:1px solid #eee;padding:10px 0}
+a{color:#007bff;font-weight:bold;text-decoration:none}
+</style>
 </head>
-<div style="padding:15px; text-align:center;">
-<button onclick="findNearest()" style="background:#ff6b00; color:white; border:none; padding:15px 25px; border-radius:15px; font-size:18px; font-weight:bold;">📍 لقا أقرب ميكانيك ليا</button>
-<p id="result" style="font-size:18px; font-weight:bold; margin-top:15px;"></p>
-</div>
+<body>
+<h1>🔧 أقرب ميكانيك ليا</h1>
+<p>فأي مدينة كنتي، غادي نلقاو ليك أقرب ميكانيك حقيقي حداك</p>
+<button onclick="findNearest()">📍 لقا أقرب ميكانيك ليا</button>
+<div id="result">ورك على البوطونة الفوق</div>
 <script>
 function findNearest(){
-  document.getElementById('result').innerHTML = "كنقلب ليك... تسنى شوية...";
-  navigator.geolocation.getCurrentPosition(function(pos){
-    var lat = pos.coords.latitude, lng = pos.coords.longitude;
-    var list = [
-      ["مراكش",31.6258,-7.9891],
-      ["كازا",33.5731,-7.5898],
-      ["الرباط",34.0209,-6.8416],
-      ["فاس",34.0181,-5.0078],
-      ["طنجة",35.7595,-5.8340],
-      ["أكادير",30.4278,-9.5981]
-    ];
-    var best = null, bestDist = 999999;
-    list.forEach(function(m){
-      var d = Math.sqrt((lat-m[1])*(lat-m[1]) + (lng-m[2])*(lng-m[2]));
-      if(d < bestDist){ bestDist = d; best = m; }
-    });
-    document.getElementById('result').innerHTML = "✅ أقرب ميكانيك ليك هو ديال <br><b>" + best[0] + "</b>";
-  }, function(){ document.getElementById('result').innerHTML = "عافاك فعل GPS باش نلقاوك"; });
+  if(!navigator.geolocation){alert("فعل GPS");return;}
+  document.getElementById("result").innerHTML="كنقلبو على ميكانيك حقيقي حداك... ⏳";
+  navigator.geolocation.getCurrentPosition(async (pos)=>{
+    let lat=pos.coords.latitude, lng=pos.coords.longitude;
+    let query=`[out:json][timeout:25];(node(around:15000,${lat},${lng})["shop"="car_repair"];node(around:15000,${lat},${lng})["amenity"="car_repair"];);out 30;`;
+    let url="https://overpass-api.de/api/interpreter?data="+encodeURIComponent(query);
+    try{
+      let res=await fetch(url); let data=await res.json();
+      if(!data.elements||data.elements.length==0){document.getElementById("result").innerHTML="ما لقينا حتى ميكانيك حداك فـ 15 كلم 😔 جرب فوسط المدينة";return;}
+      let list=data.elements.map(m=>{let d=Math.sqrt((m.lat-lat)**2+(m.lon-lng)**2)*111;return{name:m.tags.name||"ميكانيك",phone:m.tags.phone||"",lat:m.lat,lon:m.lon,dist:d}}).sort((a,b)=>a.dist-b.dist);
+      let html=`<b>لقينا ${list.length} ميكانيك حقيقي حداك:</b><br><br>`;
+      list.slice(0,10).forEach(m=>{html+=`<div class="card"><b>🔧 ${m.name}</b><br>📍 بعيد عليك بـ ${m.dist.toFixed(1)} كلم<br>${m.phone?"📞 "+m.phone+"<br>":""}<a href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}" target="_blank">🗺️ سير ليه فالخريطة</a></div>`});
+      document.getElementById("result").innerHTML=html;
+    }catch(e){document.getElementById("result").innerHTML="مشكل فالكونيكسيون، عاود جرب";}
+  });
 }
-</script><body class="bg-gray-100 pb-24">
-<div class="bg-blue-600 text-white p-5 rounded-b-3xl text-center sticky top-0 z-10">
-<h1 class="text-2xl font-bold">🔧 Micaniciani</h1>
-<p class="text-sm opacity-90">ميكانسيان - ديبناج - فيدونج فمراكش</p>
-</div>
-<div class="flex gap-2 p-3">
-<button onclick="showTab('client')" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold">قلب على ميكانسيان</button>
-<button onclick="showTab('register')" class="flex-1 bg-white py-3 rounded-xl font-bold">تسجل كميكانسيان</button>
-</div>
-<div id="tab-client" class="tab active px-3 space-y-3">
-<input id="searchInput" oninput="renderMechanics()" placeholder="قلب: موتور، ديبناج..." class="w-full p-3 rounded-xl border">
-<div id="mechanicsList" class="space-y-3"></div>
-</div>
-<div id="tab-register" class="tab px-3">
-<div class="bg-white p-4 rounded-2xl space-y-3">
-<h2 class="font-bold text-lg">تسجل كميكانسيان</h2>
-<input id="r-name" placeholder="سميتك" class="w-full p-3 border rounded-xl">
-<input id="r-phone" placeholder="نمرة واتساب: 06..." class="w-full p-3 border rounded-xl">
-<select id="r-job" class="w-full p-3 border rounded-xl"><option>ميكانسيان موتور</option><option>ديبناج</option><option>فيدونج</option><option>تريسيان طوموبيل</option><option>بنشر</option></select>
-<input id="r-area" placeholder="الحي: كيليز..." class="w-full p-3 border rounded-xl">
-<input id="r-price" placeholder="التمن: مثلا 150 درهم" class="w-full p-3 border rounded-xl">
-<button onclick="registerMechanic()" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold">صيفط الطلب للمدير</button>
-</div>
-</div>
-<div class="text-center mt-6"><button onclick="openAdmin()" class="text-gray-400 text-xs underline">دخول المدير</button></div>
-<div id="adminPanel" class="hidden fixed inset-0 bg-white z-50 p-4 overflow-auto">
-<div class="flex justify-between items-center"><h2 class="font-bold text-xl">👑 بلاصة المدير</h2><button onclick="closeAdmin()" class="bg-red-500 text-white px-3 py-1 rounded-lg">خرج</button></div>
-<div class="mt-4"><h3 class="font-bold">طلبات جداد</h3><div id="pendingList" class="space-y-2 mt-2"></div></div>
-<div class="mt-6"><h3 class="font-bold">المقبولين</h3><div id="approvedList" class="space-y-2 mt-2"></div></div>
-</div>
-<script>
-let mechanics = JSON.parse(localStorage.getItem('micaniciani_v2') || '[]');
-if(mechanics.length===0){
-  mechanics=[
-    {name:'عزيز - ميكانسيان موتور', phone:'0612345678', job:'ميكانسيان موتور', area:'كيليز', price:'150 درهم', status:'approved'},
-    {name:'يوسف - ديبناج', phone:'0666666666', job:'ديبناج', area:'سيدي يوسف', price:'200 درهم', status:'approved'}
-  ];
-  save();
-}
-function save(){ localStorage.setItem('micaniciani_v2', JSON.stringify(mechanics)); }
-function showTab(id){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.getElementById('tab-'+id).classList.add('active'); }
-function renderMechanics(){
-  let q = document.getElementById('searchInput').value.toLowerCase();
-  let list = mechanics.filter(m=>m.status==='approved' && (m.name+m.job+m.area).toLowerCase().includes(q));
-  document.getElementById('mechanicsList').innerHTML = list.map(m=>`<div class="bg-white p-4 rounded-2xl shadow"><div class="flex justify-between"><h3 class="font-bold">${m.name}</h3><span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">⭐ 4.9</span></div><p class="text-sm text-gray-500">${m.job} - ${m.area}</p><div class="flex justify-between items-center mt-3"><span class="font-bold text-blue-600">${m.price}</span><a href="https://wa.me/212${m.phone.substring(1)}" class="bg-green-500 text-white px-4 py-2 rounded-xl text-sm font-bold">واتساب</a></div></div>`).join('') || '<p class="text-center text-gray-500 py-10">ماكاين حتى واحد</p>';
-}
-function registerMechanic(){
-  let name=document.getElementById('r-name').value; let phone=document.getElementById('r-phone').value; let job=document.getElementById('r-job').value; let area=document.getElementById('r-area').value; let price=document.getElementById('r-price').value;
-  if(!name||!phone){ alert('عمر سميتك ونمرتك'); return; }
-  mechanics.push({name, phone, job, area, price, status:'pending'}); save(); alert('صافي! صيفطنا الطلب للمدير'); showTab('client');
-}
-function openAdmin(){
-  let code = prompt('دخل الكود السري ديال المدير:');
-  if(code==='1234'){ document.getElementById('adminPanel').classList.remove('hidden'); renderAdmin(); }
-  else if(code!==null){ alert('الكود غالط!'); }
-}
-function closeAdmin(){ document.getElementById('adminPanel').classList.add('hidden'); renderMechanics(); }
-function renderAdmin(){
-  let pending = mechanics.map((m,i)=>({m,i})).filter(x=>x.m.status==='pending');
-  let approved = mechanics.map((m,i)=>({m,i})).filter(x=>x.m.status==='approved');
-  document.getElementById('pendingList').innerHTML = pending.map(x=>`<div class="bg-yellow-50 border p-3 rounded-xl flex justify-between items-center"><div><b>${x.m.name}</b><br><span class="text-sm">${x.m.job} - ${x.m.area} - ${x.m.phone}</span></div><div class="flex gap-1"><button onclick="approve(${x.i})" class="bg-green-600 text-white px-3 py-1 rounded-lg">قبول</button><button onclick="removeMech(${x.i})" class="bg-red-500 text-white px-3 py-1 rounded-lg">رفض</button></div></div>`).join('') || '<p class="text-gray-400 text-sm">ماكاين حتى طلب جديد</p>';
-  document.getElementById('approvedList').innerHTML = approved.map(x=>`<div class="bg-green-50 border p-3 rounded-xl flex justify-between items-center"><div><b>${x.m.name}</b><br><span class="text-sm">${x.m.job} - ${x.m.area}</span></div><button onclick="removeMech(${x.i})" class="bg-red-500 text-white px-2 py-1 rounded-lg text-sm">مسح</button></div>`).join('');
-}
-function approve(i){ mechanics[i].status='approved'; save(); renderAdmin(); }
-function removeMech(i){ if(confirm('متأكد بغيتي تمسحو؟')){ mechanics.splice(i,1); save(); renderAdmin(); } }
-renderMechanics();
 </script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<div style="padding:15px;">
-<h2 style="text-align:center;">🗺️ خريطة ميكانيك المغرب</h2>
-<div id="map" style="height:400px; border-radius:15px;"></div>
-</div>
-<script>
-var map = L.map('map').setView([31.7917, -7.0926], 6);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-var list = [
-["مراكش",31.6258,-7.9891],["كازا",33.5731,-7.5898],["الرباط",34.0209,-6.8416],["فاس",34.0181,-5.0078],["طنجة",35.7595,-5.8340],["أكادير",30.4278,-9.5981],["مكناس",33.8935,-5.5473],["وجدة",34.6814,-1.9086]
-];
-list.forEach(function(m){ L.marker([m[1],m[2]]).addTo(map).bindPopup("<b>ميكانيك "+m[0]+"</b>"); });
-</script></body>
+</body>
 </html>
