@@ -1,17 +1,68 @@
-{
-  "name": "Micaniciani - ميكانسيان مراكش",
-  "short_name": "Micaniciani",
-  "description": "ميكانسيان، ديبناج، فيدونج فمراكش",
-  "start_url": "/micaniciani/",
-  "display": "standalone",
-  "background_color": "#2563eb",
-  "theme_color": "#2563eb",
-  "icons": [
-    {
-      "src": "IMG-20261208-WA7292.jpg"`
-      "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any"
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أقرب ميكانيك ليا</title>
+<style>
+body{font-family:Arial;text-align:center;background:#f5f5f5;padding:20px}
+h1{color:#ff6a00}
+button{background:#ff6a00;color:white;border:none;padding:15px 25px;font-size:18px;border-radius:10px;cursor:pointer}
+#result{background:white;padding:15px;border-radius:10px;margin-top:20px;text-align:right}
+.card{border-bottom:1px solid #eee;padding:10px 0}
+a{color:#007bff;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>🔧 أقرب ميكانيك ليا</h1>
+<p>فأي مدينة كنتي، غادي نلقاو ليك أقرب ميكانيك حقيقي حداك</p>
+<button onclick="findNearest()">📍 لقا أقرب ميكانيك ليا</button>
+<div id="result">ورك على البوطونة الفوق باش نقلبو ليك</div>
+
+<script>
+function findNearest(){
+  if(!navigator.geolocation){ alert("التيليفون ديالك ما كيدعمش GPS"); return; }
+  document.getElementById("result").innerHTML = "كنقلبو على ميكانيك حقيقي حداك... ⏳ فعل GPS عافاك";
+  
+  navigator.geolocation.getCurrentPosition(async (pos)=>{
+    let lat = pos.coords.latitude;
+    let lng = pos.coords.longitude;
+
+    // نقلبو على ميكانيك حقيقيين فـ 15 كلم حداك من OpenStreetMap
+    let query = `[out:json][timeout:25];(node(around:15000,${lat},${lng})["shop"="car_repair"];node(around:15000,${lat},${lng})["amenity"="car_repair"];node(around:15000,${lat},${lng})["shop"="car"];);out 30;`;
+    let url = "https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(query);
+
+    try{
+      let res = await fetch(url);
+      let data = await res.json();
+      
+      if(!data.elements || data.elements.length==0){
+        document.getElementById("result").innerHTML = "ما لقينا حتى ميكانيك مسجل فالخريطة حداك فـ 15 كلم 😔<br>جرب فوسط المدينة ولا فعل GPS";
+        return;
+      }
+
+      // نحسبو المسافة و نرتبو من الأقرب للأبعد
+      let list = data.elements.map(m=>{
+        let d = Math.sqrt((m.lat-lat)**2 + (m.lon-lng)**2) * 111;
+        return {name: m.tags.name || "ميكانيك", phone: m.tags.phone || "", lat: m.lat, lon: m.lon, dist: d};
+      }).sort((a,b)=>a.dist-b.dist);
+
+      let html = `<b>لقينا ${list.length} ميكانيك حقيقي حداك:</b><br><br>`;
+      list.slice(0,10).forEach(m=>{
+        html += `<div class="card">
+        <b>🔧 ${m.name}</b><br>
+        📍 بعيد عليك بـ ${m.dist.toFixed(1)} كلم<br>
+        ${m.phone ? "📞 "+m.phone+"<br>" : ""}
+        <a href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}" target="_blank">🗺️ سير ليه فالخريطة</a>
+        </div>`;
+      });
+      document.getElementById("result").innerHTML = html;
+
+    }catch(e){
+      document.getElementById("result").innerHTML = "كاين مشكل فالكونيكسيون، عاود جرب";
     }
-  ]
+  }, ()=>{ alert("خاصك تفعل الموقع GPS باش نلقاو ليك أقرب ميكانيك"); });
 }
+</script>
+</body>
+</html>
